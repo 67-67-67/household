@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Household Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+
+        /* Elegante Card-Styles */
+        .card {
+            background: #ffffff;
+            border: 1px solid #e5e5e5;
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: #d0d0d0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Tab Navigation */
+        .nav-tab {
+            padding: 12px 24px;
+            border-radius: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #888888;
+            border: 1px solid transparent;
+        }
+
+        .nav-tab.active {
+            background: #f5f5f5;
+            color: #1a1a1a;
+            border-color: #e5e5e5;
+        }
+
+        .nav-tab:hover:not(.active) {
+            color: #555555;
+        }
+
+        /* Button Styles */
+        .btn-primary {
+            background: #1a1a1a;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #333333;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #1a1a1a;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 500;
+            border: 1px solid #e5e5e5;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e5e5;
+            border-color: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 500;
+            border: 1px solid #fecaca;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 13px;
+        }
+
+        .btn-danger:hover {
+            background: #fecaca;
+            border-color: #f87171;
+        }
+
+        /* Input Styles */
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #ffffff;
+            color: #1a1a1a;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #1a1a1a;
+            box-shadow: 0 0 0 3px rgba(26, 26, 26, 0.05);
+        }
+
+        /* Task Item */
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid #e5e5e5;
+            margin-bottom: 12px;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .task-item.completed {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .task-item:hover {
+            border-color: #d0d0d0;
+            background: #f5f5f5;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 14px;
+            cursor: pointer;
+            accent-color: #1a1a1a;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            background: #f0f0f0;
+            color: #666666;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 50;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Print Styles */
+        @media print {
+            body > *:not(#printContainer) {
+                display: none;
+            }
+
+            #printContainer {
+                background: white;
+                padding: 40px;
+            }
+
+            .print-header {
+                text-align: center;
+                margin-bottom: 32px;
+            }
+
+            .print-title {
+                font-size: 28px;
+                font-weight: 700;
+                margin-bottom: 8px;
+            }
+
+            .print-date {
+                font-size: 14px;
+                color: #666666;
+            }
+
+            .print-list-item {
+                padding: 8px 0;
+                border-bottom: 1px solid #e5e5e5;
+                font-size: 14px;
+            }
+
+            .print-list-item:last-child {
+                border-bottom: none;
+            }
+        }
+
+        /* Week Day Card */
+        .day-card {
+            border-radius: 16px;
+            border: 1px solid #e5e5e5;
+            padding: 20px;
+            margin-bottom: 16px;
+            background: #fafafa;
+            transition: all 0.3s ease;
+        }
+
+        .day-card:hover {
+            border-color: #d0d0d0;
+            background: #f5f5f5;
+        }
+
+        .day-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: #1a1a1a;
+            margin-bottom: 12px;
+        }
+
+        .day-info {
+            font-size: 14px;
+            color: #666666;
+            line-height: 1.6;
+        }
+
+        /* Checkbox styling */
+        input[type="checkbox"] {
+            cursor: pointer;
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tab-content {
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .card {
+                padding: 16px;
+            }
+
+            .nav-tab {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+
+            .modal-content {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white">
+    <!-- Print Container (hidden, nur für Druck) -->
+    <div id="printContainer" style="display: none;"></div>
+
+    <!-- Main App -->
+    <div class="min-h-screen bg-gradient-to-b from-white to-gray-50">
+        <!-- Header -->
+        <header class="border-b border-gray-200 bg-white sticky top-0 z-40">
+            <div class="max-w-6xl mx-auto px-6 py-8">
+                <div class="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 class="text-4xl font-bold text-gray-900 tracking-tight">Household Manager</h1>
+                        <p class="text-gray-500 mt-2">Organisiere deinen Haushalt mit eleganter Einfachheit</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-500" id="todayDate"></p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <div class="flex gap-3 overflow-x-auto pb-2">
+                    <button class="nav-tab active" data-tab="dashboard">📋 Dashboard</button>
+                    <button class="nav-tab" data-tab="cooking-plan">🍳 Kochplan</button>
+                    <button class="nav-tab" data-tab="shopping-list">🛒 Einkaufsliste</button>
+                    <button class="nav-tab" data-tab="settings">⚙️ Einstellungen</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="max-w-6xl mx-auto px-6 py-12">
+            <!-- DASHBOARD TAB -->
+            <div id="dashboard" class="tab-content">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Diese Woche</h2>
+                    <p class="text-gray-500">Markiere Aufgaben als erledigt</p>
+                </div>
+
+                <div id="tasksContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Dynamically filled by JavaScript -->
+                </div>
+            </div>
+
+            <!-- COOKING PLAN TAB -->
+            <div id="cooking-plan" class="tab-content hidden">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Wochenplan</h2>
+                    <p class="text-gray-500">Wer kocht was und wann?</p>
+                </div>
+
+                <div id="cookingPlanContainer">
+                    <!-- Dynamically filled by JavaScript -->
+                </div>
+            </div>
+
+            <!-- SHOPPING LIST TAB -->
+            <div id="shopping-list" class="tab-content hidden">
+                <div class="mb-8">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900 mb-2">Einkaufsliste</h2>
+                            <p class="text-gray-500">Basierend auf dieser Woche's Kochplan</p>
+                        </div>
+                        <button class="btn-primary" id="printBtn">🖨️ Drucken</button>
+                    </div>
+                </div>
+
+                <div id="shoppingListContainer" class="card">
+                    <div id="shoppingItems">
+                        <!-- Dynamically filled by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div id="settings" class="tab-content hidden">
+                <div class="mb-8">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Einstellungen</h2>
+                    <p class="text-gray-500">Verwalte deine Haushaltsdaten</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- PERSONEN -->
+                    <div class="card">
+                        <h3 class="text-xl font-bold text-gray-900 mb-6">👥 Haushaltsmitglieder</h3>
+                        
+                        <div class="flex gap-2 mb-6">
+                            <input type="text" id="personInput" class="input-field flex-1" placeholder="Name eingeben...">
+                            <button class="btn-primary px-6" id="addPersonBtn">Hinzufügen</button>
+                        </div>
+
+                        <div id="personsList" class="space-y-2">
+                            <!-- Dynamically filled by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- GERICHTE -->
+                    <div class="card">
+                        <h3 class="text-xl font-bold text-gray-900 mb-6">🍽️ Gerichte & Zutaten</h3>
+                        
+                        <div class="mb-6">
+                            <input type="text" id="dishName" class="input-field mb-3" placeholder="Gerichtname (z.B. Spaghetti Carbonara)...">
+                            <input type="text" id="dishIngredients" class="input-field mb-3" placeholder="Zutaten (komma-getrennt, z.B. Spaghetti, Speck, Ei)...">
+                            <button class="btn-primary w-full" id="addDishBtn">Gericht hinzufügen</button>
+                        </div>
+
+                        <div id="dishesList" class="space-y-2">
+                            <!-- Dynamically filled by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DATEN VERWALTUNG -->
+                <div class="card mt-8">
+                    <h3 class="text-lg font-bold text-gray-900 mb-4">💾 Daten</h3>
+                    <p class="text-sm text-gray-500 mb-6">Alle Daten werden lokal in deinem Browser gespeichert. Du kannst sie jederzeit zurücksetzen.</p>
+                    <button class="btn-danger" id="resetDataBtn">Alle Daten löschen</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal für Fehlermeldungen -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h3 class="text-xl font-bold text-gray-900 mb-4" id="modalTitle">Hinweis</h3>
+            <p class="text-gray-600 mb-6" id="modalMessage"></p>
+            <button class="btn-primary w-full" id="modalCloseBtn">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATA MANAGEMENT =====
+        const DEFAULT_DATA = {
+            persons: ['Anna', 'Boris', 'Clara'],
+            dishes: [
+                { name: 'Spaghetti Carbonara', ingredients: ['Spaghetti', 'Speck', 'Ei', 'Parmesan', 'Schwarzer Pfeffer'] },
+                { name: 'Hähnchen mit Brokkoli', ingredients: ['Hähnchen', 'Brokkoli', 'Sojasauce', 'Knoblauch', 'Ingwer'] },
+                { name: 'Fischfilet mit Reis', ingredients: ['Fischfilet', 'Reis', 'Zitrone', 'Petersilie', 'Butter'] },
+                { name: 'Vegetarische Bolognese', ingredients: ['Linsen', 'Tomaten', 'Zwiebel', 'Knoblauch', 'Basilikum'] },
+                { name: 'Curry mit Kartoffeln', ingredients: ['Kartoffeln', 'Currypaste', 'Kokosmilch', 'Spinat', 'Zwiebel'] },
+                { name: 'Pizza Margherita', ingredients: ['Pizzateig', 'Mozzarella', 'Tomaten', 'Basilikum', 'Olivenöl'] },
+                { name: 'Salat mit Hähnchen', ingredients: ['Salat', 'Hähnchen', 'Tomate', 'Gurke', 'Dressing'] }
+            ],
+            cookingPlan: {},
+            tasks: {}
+        };
+
+        let data = loadData();
+
+        function loadData() {
+            const stored = localStorage.getItem('householdData');
+            return stored ? JSON.parse(stored) : structuredClone(DEFAULT_DATA);
+        }
+
+        function saveData() {
+            localStorage.setItem('householdData', JSON.stringify(data));
+        }
+
+        // ===== UTILITY FUNCTIONS =====
+        function getWeekDays() {
+            const today = new Date();
+            const startOfWeek = new Date(today);
+            startOfWeek.setDate(today.getDate() - today.getDay() + 1);
+            
+            const days = [];
+            const dayNames = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(startOfWeek);
+                date.setDate(startOfWeek.getDate() + i);
+                days.push({
+                    name: dayNames[i],
+                    date: date.toLocaleDateString('de-DE'),
+                    key: date.toISOString().split('T')[0]
+                });
+            }
+            return days;
+        }
+
+        function showModal(title, message) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function getRandomColor() {
+            const colors = ['#fef3c7', '#dbeafe', '#ddd6fe', '#fee2e2', '#d1fae5'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // ===== TAB NAVIGATION =====
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+                
+                e.target.classList.add('active');
+                const tabName = e.target.dataset.tab;
+                document.getElementById(tabName).classList.remove('hidden');
+                
+                // Refresh current tab content
+                if (tabName === 'dashboard') renderDashboard();
+                if (tabName === 'cooking-plan') renderCookingPlan();
+                if (tabName === 'shopping-list') renderShoppingList();
+                if (tabName === 'settings') renderSettings();
+            });
+        });
+
+        // ===== DASHBOARD =====
+        function renderDashboard() {
+            const container = document.getElementById('tasksContainer');
+            const weekDays = getWeekDays();
+            
+            container.innerHTML = '';
+            
+            data.persons.forEach(person => {
+                const personCard = document.createElement('div');
+                personCard.className = 'card';
+                
+                let taskHtml = '';
+                
+                // Generate some rotating tasks
+                const tasks = [
+                    'Küche putzen',
+                    'Bad reinigen',
+                    'Geschirr spülen',
+                    'Wäsche waschen',
+                    'Boden fegen',
+                    'Staubwischen',
+                    'Müll rausbringen'
+                ];
+                
+                const personTasks = tasks.filter((_, i) => i % data.persons.length === data.persons.indexOf(person));
+                
+                personTasks.forEach((task, idx) => {
+                    const taskKey = `${person}-${idx}`;
+                    const isCompleted = data.tasks[taskKey] || false;
+                    
+                    taskHtml += `
+                        <div class="task-item ${isCompleted ? 'completed' : ''}">
+                            <input type="checkbox" class="task-checkbox" ${isCompleted ? 'checked' : ''} onchange="toggleTask('${taskKey}')">
+                            <span class="flex-1">${task}</span>
+                        </div>
+                    `;
+                });
+                
+                personCard.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-900 mb-6">${person}</h3>
+                    ${taskHtml}
+                `;
+                
+                container.appendChild(personCard);
+            });
+        }
+
+        function toggleTask(key) {
+            data.tasks[key] = !data.tasks[key];
+            saveData();
+            renderDashboard();
+        }
+
+        // ===== COOKING PLAN =====
+        function renderCookingPlan() {
+            const container = document.getElementById('cookingPlanContainer');
+            const weekDays = getWeekDays();
+            
+            container.innerHTML = '';
+            
+            weekDays.forEach(day => {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                
+                const currentPlan = data.cookingPlan[day.key] || {};
+                const selectedPerson = currentPlan.person || '';
+                const selectedDish = currentPlan.dish || '';
+                
+                let personOptions = '<option value="">-- Wählen --</option>';
+                data.persons.forEach(person => {
+                    personOptions += `<option value="${person}" ${selectedPerson === person ? 'selected' : ''}>${person}</option>`;
+                });
+                
+                let dishOptions = '<option value="">-- Wählen --</option>';
+                data.dishes.forEach(dish => {
+                    dishOptions += `<option value="${dish.name}" ${selectedDish === dish.name ? 'selected' : ''}>${dish.name}</option>`;
+                });
+                
+                dayCard.innerHTML = `
+                    <div class="day-name">${day.name}</div>
+                    <div class="day-info mb-4 text-sm text-gray-400">${day.date}</div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Person:</label>
+                        <select class="input-field" onchange="updateCookingPlan('${day.key}', 'person', this.value)">
+                            ${personOptions}
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Gericht:</label>
+                        <select class="input-field" onchange="updateCookingPlan('${day.key}', 'dish', this.value)">
+                            ${dishOptions}
+                        </select>
+                    </div>
+                `;
+                
+                container.appendChild(dayCard);
+            });
+        }
+
+        function updateCookingPlan(dayKey, field, value) {
+            if (!data.cookingPlan[dayKey]) {
+                data.cookingPlan[dayKey] = {};
+            }
+            data.cookingPlan[dayKey][field] = value;
+            saveData();
+            renderShoppingList();
+        }
+
+        // ===== SHOPPING LIST =====
+        function renderShoppingList() {
+            const container = document.getElementById('shoppingItems');
+            const weekDays = getWeekDays();
+            
+            const ingredients = new Set();
+            
+            weekDays.forEach(day => {
+                const plan = data.cookingPlan[day.key];
+                if (plan && plan.dish) {
+                    const dish = data.dishes.find(d => d.name === plan.dish);
+                    if (dish) {
+                        dish.ingredients.forEach(ing => ingredients.add(ing));
+                    }
+                }
+            });
+            
+            if (ingredients.size === 0) {
+                container.innerHTML = '<p class="text-gray-500 italic">Plane deine Gerichte im Kochplan, um die Einkaufsliste zu aktualisieren.</p>';
+                return;
+            }
+            
+            const sortedIngredients = Array.from(ingredients).sort();
+            let html = '<div class="space-y-2">';
+            
+            sortedIngredients.forEach(ing => {
+                html += `
+                    <div class="flex items-center p-4 bg-gray-50 rounded-12 border border-gray-200">
+                        <input type="checkbox" class="w-5 h-5 mr-4 accent-gray-900">
+                        <span class="text-gray-900 flex-1">${ing}</span>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        document.getElementById('printBtn').addEventListener('click', () => {
+            const weekDays = getWeekDays();
+            const ingredients = new Set();
+            
+            weekDays.forEach(day => {
+                const plan = data.cookingPlan[day.key];
+                if (plan && plan.dish) {
+                    const dish = data.dishes.find(d => d.name === plan.dish);
+                    if (dish) {
+                        dish.ingredients.forEach(ing => ingredients.add(ing));
+                    }
+                }
+            });
+            
+            const today = new Date().toLocaleDateString('de-DE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const sortedIngredients = Array.from(ingredients).sort();
+            
+            let printHtml = `
+                <div class="print-header">
+                    <div class="print-title">Einkaufsliste</div>
+                    <div class="print-date">${today}</div>
+                </div>
+                <div>
+            `;
+            
+            sortedIngredients.forEach(ing => {
+                printHtml += `<div class="print-list-item">☐ ${ing}</div>`;
+            });
+            
+            printHtml += '</div>';
+            
+            const printContainer = document.getElementById('printContainer');
+            printContainer.innerHTML = printHtml;
+            printContainer.style.display = 'block';
+            
+            window.print();
+            
+            printContainer.style.display = 'none';
+        });
+
+        // ===== SETTINGS =====
+        function renderSettings() {
+            // Persons
+            const personsList = document.getElementById('personsList');
+            personsList.innerHTML = '';
+            
+            data.persons.forEach((person, idx) => {
+                const personItem = document.createElement('div');
+                personItem.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-12 border border-gray-200';
+                personItem.innerHTML = `
+                    <span class="text-gray-900">${person}</span>
+                    <button class="btn-danger" onclick="deletePerson(${idx})">Löschen</button>
+                `;
+                personsList.appendChild(personItem);
+            });
+            
+            // Dishes
+            const dishesList = document.getElementById('dishesList');
+            dishesList.innerHTML = '';
+            
+            data.dishes.forEach((dish, idx) => {
+                const dishItem = document.createElement('div');
+                dishItem.className = 'p-3 bg-gray-50 rounded-12 border border-gray-200 mb-2';
+                dishItem.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-medium text-gray-900">${dish.name}</span>
+                        <button class="btn-danger" onclick="deleteDish(${idx})">Löschen</button>
+                    </div>
+                    <div class="text-sm text-gray-600">${dish.ingredients.join(', ')}</div>
+                `;
+                dishesList.appendChild(dishItem);
+            });
+        }
+
+        document.getElementById('addPersonBtn').addEventListener('click', () => {
+            const input = document.getElementById('personInput');
+            const name = input.value.trim();
+            
+            if (!name) {
+                showModal('Hinweis', 'Bitte gib einen Namen ein.');
+                return;
+            }
+            
+            if (data.persons.includes(name)) {
+                showModal('Hinweis', 'Diese Person existiert bereits.');
+                return;
+            }
+            
+            data.persons.push(name);
+            saveData();
+            input.value = '';
+            renderSettings();
+            renderDashboard();
+            renderCookingPlan();
+        });
+
+        document.getElementById('addDishBtn').addEventListener('click', () => {
+            const nameInput = document.getElementById('dishName');
+            const ingredientsInput = document.getElementById('dishIngredients');
+            
+            const name = nameInput.value.trim();
+            const ingredientsText = ingredientsInput.value.trim();
+            
+            if (!name || !ingredientsText) {
+                showModal('Hinweis', 'Bitte fülle alle Felder aus.');
+                return;
+            }
+            
+            const ingredients = ingredientsText.split(',').map(i => i.trim()).filter(i => i);
+            
+            if (data.dishes.some(d => d.name === name)) {
+                showModal('Hinweis', 'Dieses Gericht existiert bereits.');
+                return;
+            }
+            
+            data.dishes.push({ name, ingredients });
+            saveData();
+            nameInput.value = '';
+            ingredientsInput.value = '';
+            renderSettings();
+            renderCookingPlan();
+        });
+
+        function deletePerson(idx) {
+            if (confirm(`Möchtest du ${data.persons[idx]} wirklich löschen?`)) {
+                data.persons.splice(idx, 1);
+                saveData();
+                renderSettings();
+                renderDashboard();
+                renderCookingPlan();
+            }
+        }
+
+        function deleteDish(idx) {
+            if (confirm(`Möchtest du "${data.dishes[idx].name}" wirklich löschen?`)) {
+                data.dishes.splice(idx, 1);
+                saveData();
+                renderSettings();
+                renderCookingPlan();
+            }
+        }
+
+        document.getElementById('resetDataBtn').addEventListener('click', () => {
+            if (confirm('Möchtest du wirklich ALLE Daten löschen? Das kann nicht rückgängig gemacht werden.')) {
+                if (confirm('Nochmal bestätigen?')) {
+                    localStorage.removeItem('householdData');
+                    data = structuredClone(DEFAULT_DATA);
+                    renderDashboard();
+                    renderSettings();
+                    showModal('Erfolg', 'Alle Daten wurden zurückgesetzt.');
+                }
+            }
+        });
+
+        document.getElementById('modalCloseBtn').addEventListener('click', () => {
+            document.getElementById('modal').classList.remove('active');
+        });
+
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modal')) {
+                document.getElementById('modal').classList.remove('active');
+            }
+        });
+
+        // ===== INITIALIZATION =====
+        document.getElementById('todayDate').textContent = new Date().toLocaleDateString('de-DE', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+
+        renderDashboard();
+    </script>
+</body>
+</html>
